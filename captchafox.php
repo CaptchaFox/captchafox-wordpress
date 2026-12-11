@@ -15,7 +15,7 @@
  * Domain Path:           /languages/
  *
  * WC requires at least:  3.0
- * WC tested up to:       10.7
+ * WC tested up to:       11.3
  */
 
 use CaptchaFox\Helper\Analytics;

@@ -2,7 +2,7 @@
 Contributors: scorialabs
 Tags: captcha, recaptcha, spam, anti-spam, gdpr
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
 Stable tag: 2.3.0
 License: GPLv2 or later
