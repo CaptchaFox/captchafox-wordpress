@@ -39,7 +39,7 @@ class CaptchaFoxField extends GF_Field {
      *
      * @return void
      */
-	private function setup(): void {
+	private function setup() {
 		try {
 			GF_Fields::register( $this );
 		} catch ( Exception $e ) {

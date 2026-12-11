@@ -11,10 +11,16 @@ jobs:
       runs-on: ubuntu-latest
       steps:
         - uses: actions/checkout@v2
-        - name: WPCS check
-          uses: 10up/wpcs-action@stable
+        - name: Setup PHP
+          uses: shivammathur/setup-php@v2
           with:
-            use_local_config: 'true'
+            php-version: '8.4'
+            coverage: none
+        - name: Install dependencies
+          run: composer install --prefer-dist --no-progress
+        # The repo's own PHPCS, so that the PHPCompatibilityWP standard of phpcs.xml is installed.
+        - name: WPCS check
+          run: vendor/bin/phpcs -n
         - name: Dependency Review
           uses: actions/dependency-review-action@v3
           with:

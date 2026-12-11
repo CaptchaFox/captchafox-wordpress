@@ -189,7 +189,7 @@ class Plugins {
             $name = sprintf(
                 '%s[%s][]',
                 $option_group,
-                $field_name,
+                $field_name
             );
 
             $id = sprintf(
