@@ -75,6 +75,13 @@ class SettingsSanitizationTest extends TestCase {
 		$this->assertNotEmpty( $GLOBALS['cf_test_settings_errors'] );
 	}
 
+	public function test_block_on_outage_is_off_by_default() {
+		$settings = new Security();
+
+		$this->assertSame( '', $settings->sanitize_options( [] )['field_block_on_outage'] );
+		$this->assertSame( '1', $settings->sanitize_options( [ 'field_block_on_outage' => 'on' ] )['field_block_on_outage'] );
+	}
+
 	public function test_invalid_cidr_entries_do_not_match() {
 		cf_test_set_option( 'captchafox_security', [ 'field_allowlist' => "0.0.0.0/33\n2001:db8::/129" ] );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.10';

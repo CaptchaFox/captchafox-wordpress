@@ -48,7 +48,7 @@ class Forms extends Plugin {
             [];
 
 		$form_data = wp_parse_args( str_replace( '&amp;', '&', $form_data ) );
-		$response = $form_data['cf-captcha-response'] ?? '';
+		$response = isset( $form_data['cf-captcha-response'] ) && is_string( $form_data['cf-captcha-response'] ) ? $form_data['cf-captcha-response'] : '';
         // phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$verification = Request::validate( $response, 'avada-forms' );

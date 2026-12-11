@@ -9,6 +9,7 @@
  */
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
+require_once __DIR__ . '/stubs/form-plugins.php';
 
 if ( ! defined( 'CAPTCHAFOX_BASE_URL' ) ) {
 	define( 'CAPTCHAFOX_BASE_URL', 'http://example.test/wp-content/plugins/captchafox' );
@@ -53,6 +54,7 @@ $GLOBALS['cf_test_remote_post_response'] = [
 	'body'     => '{"success":true}',
 	'response' => [ 'code' => 200 ],
 ];
+$GLOBALS['cf_test_remote_post_calls'] = [];
 $GLOBALS['cf_test_remote_head_response'] = [
 	'body'     => '',
 	'response' => [ 'code' => 200 ],
@@ -279,6 +281,7 @@ function cf_test_reset() {
 		'body'     => '',
 		'response' => [ 'code' => 200 ],
 	];
+	$GLOBALS['cf_test_remote_post_calls'] = [];
 	$GLOBALS['cf_test_remote_head_calls'] = 0;
 	$GLOBALS['cf_test_settings_errors'] = [];
 	$GLOBALS['cf_test_scheduled'] = [];
@@ -365,6 +368,10 @@ if ( ! class_exists( 'WP_Error' ) ) {
 			$this->code    = $code;
 			$this->message = $message;
 		}
+
+		public function get_error_message() {
+			return $this->message;
+		}
 	}
 }
 
@@ -376,6 +383,8 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 
 if ( ! function_exists( 'wp_remote_post' ) ) {
 	function wp_remote_post( ...$args ) {
+		$GLOBALS['cf_test_remote_post_calls'][] = $args;
+
 		return $GLOBALS['cf_test_remote_post_response'];
 	}
 }

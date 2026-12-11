@@ -62,6 +62,7 @@ On top of the captcha, the plugin offers optional protection layers that can be 
 * IP allowlist and denylist
 * Skip the captcha for logged-in users
 * Login attempt throttling
+* Block submissions while CaptchaFox cannot be reached (off by default: they are accepted and the outage is written to the PHP error log)
 * Privacy-friendly spam analytics with anonymized IP and user agent data
 
 == Frequently Asked Questions ==
@@ -103,6 +104,7 @@ Every Security tab option has a matching filter:
 - `capf_user_exempt` – Final exemption decision for the current user (bool).
 - `capf_login_limit` – Failed login attempts before the captcha is shown.
 - `capf_login_interval` – Minutes that failed login attempts are counted.
+- `capf_block_on_outage` – Reject submissions while CaptchaFox cannot be reached.
 
 = How do I change the message shown when verification fails? =
 

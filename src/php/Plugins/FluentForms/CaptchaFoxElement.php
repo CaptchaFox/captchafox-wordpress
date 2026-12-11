@@ -179,9 +179,9 @@ class CaptchaFoxElement extends \FluentForm\App\Services\FormBuilder\BaseFieldMa
 		}
 
 		$field_name = $field['name'];
-		$response = $form_data[ $field_name ];
+		$response = $form_data[ $field_name ] ?? '';
 
-		if ( empty( $response ) ) {
+		if ( empty( $response ) || ! is_string( $response ) ) {
 			return [ __( 'Please fill out the captcha', 'captchafox-for-forms' ) ];
 		}
 

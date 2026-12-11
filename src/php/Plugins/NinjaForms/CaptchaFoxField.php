@@ -111,7 +111,7 @@ class CaptchaFoxField extends NF_Fields_Recaptcha {
 	public function validate( $field, $data ) {
 		$value = $field['value'] ?? '';
 
-        if ( empty( $value ) ) {
+        if ( empty( $value ) || ! is_string( $value ) ) {
             return __( 'Please complete the captcha', 'captchafox-for-forms' );
         }
 

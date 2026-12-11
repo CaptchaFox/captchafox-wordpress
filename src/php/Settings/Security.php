@@ -49,6 +49,12 @@ class Security {
             'group'       => $setting_security,
             'description' => __( 'Do not show the captcha to users who are signed in.', 'captchafox-for-forms' ),
         ]);
+        add_settings_field('field_block_on_outage', __( 'Block When CaptchaFox Is Unreachable', 'captchafox-for-forms' ), [ $this, 'render_checkbox_field' ], 'captchafox-security', $section_spam, [
+            'label_for'   => 'field_block_on_outage',
+            'class'       => 'cf-settings-row',
+            'group'       => $setting_security,
+            'description' => __( 'Reject submissions while CaptchaFox cannot be reached; when off, they are accepted and the outage is written to the PHP error log.', 'captchafox-for-forms' ),
+        ]);
         add_settings_field('field_allowlist', __( 'IP Allowlist', 'captchafox-for-forms' ), [ $this, 'render_textarea_field' ], 'captchafox-security', $section_ip, [
             'label_for'   => 'field_allowlist',
             'class'       => 'cf-settings-row',
@@ -113,6 +119,7 @@ class Security {
             'field_honeypot'           => ! empty( $input['field_honeypot'] ) ? '1' : '',
             'field_min_time'           => isset( $input['field_min_time'] ) ? max( 0, (int) $input['field_min_time'] ) : 0,
             'field_skip_logged_in'     => ! empty( $input['field_skip_logged_in'] ) ? '1' : '',
+            'field_block_on_outage'    => ! empty( $input['field_block_on_outage'] ) ? '1' : '',
             'field_allowlist'          => $this->sanitize_ip_list( $input['field_allowlist'] ?? '', 'field_allowlist' ),
             'field_denylist'           => $this->sanitize_ip_list( $input['field_denylist'] ?? '', 'field_denylist' ),
             'field_login_limit'        => isset( $input['field_login_limit'] ) ? max( 0, (int) $input['field_login_limit'] ) : 0,
