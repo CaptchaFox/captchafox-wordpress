@@ -271,6 +271,7 @@ function cf_test_reset() {
 	$GLOBALS['cf_test_options']     = [];
 	$GLOBALS['cf_test_transients']  = [];
 	$GLOBALS['cf_test_filters']     = [];
+	$GLOBALS['cf_test_actions']     = [];
 	$GLOBALS['wpdb']                = new CF_Test_WPDB();
 	$GLOBALS['cf_test_enqueued']    = [];
 	$GLOBALS['cf_test_remote_post_response'] = [
@@ -363,10 +364,22 @@ if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
 		public $code;
 		public $message;
+		public $errors = [];
 
 		public function __construct( $code = '', $message = '' ) {
 			$this->code    = $code;
 			$this->message = $message;
+			if ( '' !== $code ) {
+				$this->errors[ $code ][] = $message;
+			}
+		}
+
+		public function add( $code, $message ) {
+			$this->errors[ $code ][] = $message;
+		}
+
+		public function get_error_codes() {
+			return array_keys( $this->errors );
 		}
 
 		public function get_error_message() {
@@ -439,6 +452,7 @@ if ( ! function_exists( 'add_settings_error' ) ) {
 
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action( ...$args ) {
+		$GLOBALS['cf_test_actions'][] = array_slice( $args, 0, 2 );
 		return true;
 	}
 }

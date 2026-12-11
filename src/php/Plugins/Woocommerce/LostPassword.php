@@ -22,16 +22,20 @@ class LostPassword extends Plugin {
     /**
      * Verify Form
      *
-     * @param  mixed $error Validation Error.
-     * @return mixed
+     * @param  WP_Error $errors Errors of the lost password request; WordPress refuses the request when it holds any.
+     * @return void
      */
-    public function verify( $error ) {
-        $verified = Request::validate_post( 'woocommerce-lost-password' );
-
-        if ( ! $verified ) {
-            $error = new WP_Error( 'invalid_captcha', CaptchaFox::get_error_message(), 400 );
+    public function verify( $errors ) {
+        // lostpassword_post also fires for other forms and for resets an administrator sends, which show no widget.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only tells which form sent the request.
+        if ( ! isset( $_POST['wc_reset_password'] ) ) {
+            return;
         }
 
-        return $error;
+        if ( Request::validate_post( 'woocommerce-lost-password' ) ) {
+            return;
+        }
+
+        $errors->add( 'invalid_captcha', CaptchaFox::get_error_message() );
     }
 }
