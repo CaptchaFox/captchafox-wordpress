@@ -16,22 +16,31 @@ class LostPassword extends Plugin {
      */
     public function setup() {
         add_action( 'lostpassword_form', [ CaptchaFox::class, 'get_html' ] );
-        add_action( 'lostpassword_post', [ $this, 'verify' ], 10, 1 );
+        add_action( 'login_form_lostpassword', [ $this, 'listen' ] );
+        add_action( 'login_form_retrievepassword', [ $this, 'listen' ] );
+    }
+
+    /**
+     * Check the request of the login page's lost password form only: lostpassword_post also fires for other
+     * forms and for resets an administrator sends, which show no widget.
+     *
+     * @return void
+     */
+    public function listen() {
+        add_action( 'lostpassword_post', [ $this, 'verify' ] );
     }
 
     /**
      * Verify Form
      *
-     * @param  mixed $error Error.
-     * @return mixed
+     * @param  WP_Error $errors Errors of the lost password request; WordPress refuses the request when it holds any.
+     * @return void
      */
-    public function verify( $error ) {
-        $verified = Request::validate_post( 'wordpress-lost-password' );
-
-        if ( ! $verified ) {
-            $error = new WP_Error( 'invalid_captcha', CaptchaFox::get_error_message(), 400 );
+    public function verify( $errors ) {
+        if ( Request::validate_post( 'wordpress-lost-password' ) ) {
+            return;
         }
 
-        return $error;
+        $errors->add( 'invalid_captcha', CaptchaFox::get_error_message() );
     }
 }

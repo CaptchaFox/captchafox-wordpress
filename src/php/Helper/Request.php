@@ -37,11 +37,9 @@ class Request {
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing
-        if ( ! isset( $_POST['cf-captcha-response'] ) ) {
-            return false;
-        }
-
-		$response = filter_var( wp_unslash( $_POST['cf-captcha-response'] ), FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+        $response = isset( $_POST['cf-captcha-response'] ) && is_string( $_POST['cf-captcha-response'] ) ?
+            filter_var( wp_unslash( $_POST['cf-captcha-response'] ), FILTER_SANITIZE_FULL_SPECIAL_CHARS ) :
+            '';
         // phpcs:enable WordPress.Security.NonceVerification.Missing
 
         return self::validate( $response, $source )->success;
@@ -76,6 +74,13 @@ class Request {
         }
 
         $response = sanitize_text_field( $response );
+
+        // Rejected before siteverify, so that a client withholding the token never reaches the outage handling.
+        if ( '' === $response ) {
+            Analytics::record_failure( 'captcha', $source );
+            return self::result( false, [ 'missing-input-response' ] );
+        }
+
         $secret = CaptchaFox::get_secret();
         $url = 'https://api.captchafox.com/siteverify';
         $data = [
@@ -84,27 +89,30 @@ class Request {
         ];
 
         $post_response = wp_remote_post( $url, array(
-            'body' => $data,
+            'body'    => $data,
+            'timeout' => 5,
         ) );
 
-        if ( is_wp_error( $post_response ) || ! is_array( $post_response ) ) {
-            Analytics::record_failure( 'api_error', $source );
-            return self::result( false, [ 'api_error' ] );
+        if ( is_wp_error( $post_response ) ) {
+            return self::outage( 'request failed: ' . $post_response->get_error_message(), $source );
         }
 
         $status_code = (int) wp_remote_retrieve_response_code( $post_response );
 
-        if ( $status_code >= 400 ) {
-            Analytics::record_failure( 'api_error', $source );
-            return self::result( false, [ 'api_error' ] );
+        // Only gateway errors show that siteverify could not be reached; any other status is an answer.
+        if ( in_array( $status_code, [ 502, 503, 504 ], true ) ) {
+            return self::outage( 'HTTP status ' . $status_code, $source );
+        }
+
+        if ( $status_code < 200 || $status_code > 299 ) {
+            return self::unusable_answer( 'HTTP status ' . $status_code, $source );
         }
 
         $body = wp_remote_retrieve_body( $post_response );
         $result = json_decode( $body );
 
-        if ( ! is_object( $result ) || ! property_exists( $result, 'success' ) ) {
-            Analytics::record_failure( 'api_error', $source );
-            return self::result( false, [ 'api_error' ] );
+        if ( ! is_object( $result ) || ! property_exists( $result, 'success' ) || ! is_bool( $result->success ) ) {
+            return self::unusable_answer( 'answer without a boolean success', $source );
         }
 
         if ( $result->success ) {
@@ -124,6 +132,66 @@ class Request {
 
         Analytics::record_failure( 'captcha', $source );
         return self::result( false, $errors );
+    }
+
+    /**
+     * Log a siteverify outage and pass or reject the request after the site owner's setting.
+     *
+     * @param string $cause  Why siteverify could not be reached.
+     * @param string $source Integration that handled the request.
+     *
+     * @return object
+     */
+    private static function outage( $cause, $source ) {
+        self::log( 'siteverify could not be reached', $cause, $source );
+        Analytics::record_failure( 'api_error', $source );
+
+        if ( self::blocks_on_outage() ) {
+            return self::result( false, [ 'api_error' ] );
+        }
+
+        return self::result( true );
+    }
+
+    /**
+     * Log and reject an answer of siteverify that carries no result, whatever the outage setting.
+     *
+     * @param string $cause  What was wrong with the answer.
+     * @param string $source Integration that handled the request.
+     *
+     * @return object
+     */
+    private static function unusable_answer( $cause, $source ) {
+        self::log( 'siteverify gave no usable answer, the request is rejected', $cause, $source );
+        Analytics::record_failure( 'api_error', $source );
+
+        return self::result( false, [ 'api_error' ] );
+    }
+
+    /**
+     * Write one line about a failed verification to the PHP error log.
+     *
+     * @param string $event  What happened.
+     * @param string $cause  Why.
+     * @param string $source Integration that handled the request.
+     *
+     * @return void
+     */
+    private static function log( $event, $cause, $source ) {
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Site owners need these in the server log, also without analytics.
+        error_log( sprintf( 'CaptchaFox: %s (source: %s): %s', $event, $source, sanitize_text_field( $cause ) ) );
+    }
+
+    /**
+     * Whether a siteverify outage rejects the request instead of passing it.
+     *
+     * @return bool
+     */
+    private static function blocks_on_outage() {
+        $options = get_option( 'captchafox_security' );
+        $enabled = isset( $options['field_block_on_outage'] ) && '1' === $options['field_block_on_outage'];
+
+        return (bool) apply_filters( 'capf_block_on_outage', $enabled );
     }
 
     /**

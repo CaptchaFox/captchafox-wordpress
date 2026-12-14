@@ -2,9 +2,9 @@
 Contributors: scorialabs
 Tags: captcha, recaptcha, spam, anti-spam, gdpr
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,7 @@ On top of the captcha, the plugin offers optional protection layers that can be 
 * IP allowlist and denylist
 * Skip the captcha for logged-in users
 * Login attempt throttling
+* Block submissions while CaptchaFox cannot be reached (off by default: they are accepted and the outage is written to the PHP error log)
 * Privacy-friendly spam analytics with anonymized IP and user agent data
 
 == Frequently Asked Questions ==
@@ -103,6 +104,7 @@ Every Security tab option has a matching filter:
 - `capf_user_exempt` – Final exemption decision for the current user (bool).
 - `capf_login_limit` – Failed login attempts before the captcha is shown.
 - `capf_login_interval` – Minutes that failed login attempts are counted.
+- `capf_block_on_outage` – Reject submissions while CaptchaFox cannot be reached.
 
 = How do I change the message shown when verification fails? =
 
@@ -151,6 +153,13 @@ Once the plugin is activated, the CaptchaFox service may receive the user's IP a
 To learn more, please read the privacy policy at [captchafox.com/privacy](https://captchafox.com/privacy).
 
 == Changelog ==
+
+= 2.4.0 =
+* Forms pass when CaptchaFox is unreachable; a new security setting blocks them instead
+* Improved lost password form handling for WordPress and WooCommerce
+* Fixed the plugin version in asset URLs
+* Fixed compatibility with PHP 7.0
+* Tested on WordPress 7.2 and WooCommerce 11.3
 
 = 2.3.0 =
 * Add hidden mode setting to more form plugins

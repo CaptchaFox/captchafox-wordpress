@@ -9,6 +9,7 @@
  */
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
+require_once __DIR__ . '/stubs/form-plugins.php';
 
 if ( ! defined( 'CAPTCHAFOX_BASE_URL' ) ) {
 	define( 'CAPTCHAFOX_BASE_URL', 'http://example.test/wp-content/plugins/captchafox' );
@@ -53,6 +54,7 @@ $GLOBALS['cf_test_remote_post_response'] = [
 	'body'     => '{"success":true}',
 	'response' => [ 'code' => 200 ],
 ];
+$GLOBALS['cf_test_remote_post_calls'] = [];
 $GLOBALS['cf_test_remote_head_response'] = [
 	'body'     => '',
 	'response' => [ 'code' => 200 ],
@@ -269,6 +271,7 @@ function cf_test_reset() {
 	$GLOBALS['cf_test_options']     = [];
 	$GLOBALS['cf_test_transients']  = [];
 	$GLOBALS['cf_test_filters']     = [];
+	$GLOBALS['cf_test_actions']     = [];
 	$GLOBALS['wpdb']                = new CF_Test_WPDB();
 	$GLOBALS['cf_test_enqueued']    = [];
 	$GLOBALS['cf_test_remote_post_response'] = [
@@ -279,6 +282,7 @@ function cf_test_reset() {
 		'body'     => '',
 		'response' => [ 'code' => 200 ],
 	];
+	$GLOBALS['cf_test_remote_post_calls'] = [];
 	$GLOBALS['cf_test_remote_head_calls'] = 0;
 	$GLOBALS['cf_test_settings_errors'] = [];
 	$GLOBALS['cf_test_scheduled'] = [];
@@ -360,10 +364,26 @@ if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
 		public $code;
 		public $message;
+		public $errors = [];
 
 		public function __construct( $code = '', $message = '' ) {
 			$this->code    = $code;
 			$this->message = $message;
+			if ( '' !== $code ) {
+				$this->errors[ $code ][] = $message;
+			}
+		}
+
+		public function add( $code, $message ) {
+			$this->errors[ $code ][] = $message;
+		}
+
+		public function get_error_codes() {
+			return array_keys( $this->errors );
+		}
+
+		public function get_error_message() {
+			return $this->message;
 		}
 	}
 }
@@ -376,6 +396,8 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 
 if ( ! function_exists( 'wp_remote_post' ) ) {
 	function wp_remote_post( ...$args ) {
+		$GLOBALS['cf_test_remote_post_calls'][] = $args;
+
 		return $GLOBALS['cf_test_remote_post_response'];
 	}
 }
@@ -430,6 +452,7 @@ if ( ! function_exists( 'add_settings_error' ) ) {
 
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action( ...$args ) {
+		$GLOBALS['cf_test_actions'][] = array_slice( $args, 0, 2 );
 		return true;
 	}
 }

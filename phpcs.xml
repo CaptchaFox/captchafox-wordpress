@@ -18,12 +18,13 @@
     <exclude-pattern>*/ts/*</exclude-pattern>
     <exclude-pattern>*/styles/*</exclude-pattern>
 
-    <config name="minimum_supported_wp_version" value="5.9.3" />
+    <!-- Both bounds are those that captchafox.php and readme.txt declare. -->
+    <config name="minimum_supported_wp_version" value="5.0" />
 
     <!-- @see https://github.com/PHPCompatibility/PHPCompatibility#using-a-custom-ruleset -->
-    <config name="testVersion" value="8.0-" />
+    <config name="testVersion" value="7.0-" />
     <!-- @see https://github.com/PHPCompatibility/PHPCompatibilityWP#how-to-use -->
-    <!-- <rule ref="PHPCompatibilityWP" /> -->
+    <rule ref="PHPCompatibilityWP" />
 
     <rule ref="WordPress">
 
